@@ -271,4 +271,4 @@ python3 scripts/benchmark_replay.py \
   --output outputs/replay_benchmark.json
 ```
 
-The benchmark reports P50/P95 total and map latency, active-cell count, topology changes, and moving-point counts for `uniform_fine`, `uniform_coarse`, and `ffem` modes. For final PS 26053 evidence, repeat this benchmark on the target RTX 3050 machine with the actual CARLA or LiDAR stream and record GPU memory as well.
+The benchmark reports P50/P95 total and map latency, active-cell count, topology changes, and moving-point counts for `uniform_fine`, `uniform_coarse`, and `ffem` modes. This replay benchmark uses deterministic generated frames; it is not a live CARLA or sensor-stream benchmark. For a running ROS 2 mapper, capture live runtime telemetry with `python scripts/benchmark_live_ros.py --warmup 10 --duration 60 --output outputs/live_ros_benchmark.json`. See [Demo and Reproducible Benchmark Guide](docs/DEMO_AND_BENCHMARKS.md) for setup, interpretation, held-out evaluation and evidence-publication requirements. Record hardware and GPU memory separately; do not infer live-stream performance from the synthetic replay.

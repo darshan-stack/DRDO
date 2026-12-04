@@ -79,7 +79,23 @@ It reports P50/P95 total and map latency, active-cell count, topology changes an
 
 If the checkpoint is unavailable, do not silently treat fallback/mock perception as trained-model inference. Check the startup output and ensure the intended checkpoint-backed backend was selected before publishing results.
 
-## 5. Run held-out SemanticPOSS evaluation
+## 5. Capture live ROS 2 runtime metrics
+
+After the integrated mapper is running and publishing `/ffem_mapper/metrics`, collect a warm-up period followed by a fixed capture window:
+
+```bash
+python scripts/benchmark_live_ros.py \
+  --topic /ffem_mapper/metrics \
+  --warmup 10 \
+  --duration 60 \
+  --output outputs/live_ros_benchmark.json
+```
+
+This records per-frame total/map latency, active cells, topology changes, point counts, tracks, hierarchy nodes and planning-feedback changes. It also records the received metrics-message sample rate. It is a live runtime telemetry capture from the configured ROS 2 source, not an accuracy evaluation or a guaranteed sensor FPS measurement.
+
+Run it while the intended CARLA or sensor stream and model backend are active. Save the launch command, CARLA/sensor version, map frame, input topic, checkpoint SHA-256 and host/GPU details with the JSON. The script records GPU model/driver when `nvidia-smi` is available, but not process-level GPU utilization or memory.
+
+## 6. Run held-out SemanticPOSS evaluation
 
 Download SemanticPOSS separately and follow its license/terms. Keep the dataset outside Git. First inspect available sequences and generate the split metadata:
 
@@ -101,7 +117,7 @@ python scripts/evaluate_segmentation.py \
 
 The sequence IDs above are an example only. Replace them if they overlap with your training/validation split. The evaluator writes a confusion matrix, per-class IoU, mean IoU, precision, recall, overall accuracy and accuracy by range. Report the exact held-out sequence IDs, number of scans/points, class mapping, checkpoint hash and dataset version with the results. Never evaluate on training sequences and call the result held-out performance.
 
-## 6. Live ROS 2 / CARLA demonstration
+## 7. Live ROS 2 / CARLA demonstration
 
 The live path requires external dependencies not bundled in this repository: a compatible CARLA server, CARLA Python API, official CARLA ROS bridge, ROS 2 distribution and compatible model runtime.
 
@@ -115,7 +131,7 @@ Open `http://127.0.0.1:8765/` on the same machine. The dashboard subscribes to l
 
 The optional CARLA path follower is a demonstration controller only, not a safety-rated controller. Keep it inside the simulator.
 
-## 7. Evidence publication checklist
+## 8. Evidence publication checklist
 
 Before adding metrics or a demo video to the portfolio, attach:
 1. raw JSON output (or a stable downloadable artifact);
